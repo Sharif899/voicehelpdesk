@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: voicehelpdesk
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: TWILIO_SPEECH_LANGUAGE
+        value: en-NG
+      - key: TWILIO_SAY_LANGUAGE
+        value: en-GB
+    # Set in the Render dashboard, never in this file or in chat:
+    # TWILIO_AUTH_TOKEN, CALLS_ADMIN_TOKEN, PUBLIC_BASE_URL
