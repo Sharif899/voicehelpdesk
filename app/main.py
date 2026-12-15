@@ -19,7 +19,7 @@ from xml.sax.saxutils import escape
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .kb import load_articles, retrieve
 from .language import detect_language
@@ -81,7 +81,10 @@ def signature_valid(request: Request, form: dict) -> bool:
     """
     token = os.environ.get("TWILIO_AUTH_TOKEN", "")
     if not token:
-        return True
+        # Fail closed when deployed (PUBLIC_BASE_URL set) but the
+        # token was forgotten; unsigned webhooks are only for local
+        # runs with no public URL configured.
+        return not os.environ.get("PUBLIC_BASE_URL")
     base = os.environ.get("PUBLIC_BASE_URL", "").rstrip("/")
     url = f"{base}{request.url.path}" if base else str(request.url)
     payload = url + "".join(f"{k}{form[k]}" for k in sorted(form))
@@ -185,7 +188,7 @@ async def voice_respond(
 
 
 class AskRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=2000)
 
 
 @app.post("/ask")
@@ -206,7 +209,9 @@ def ask(payload: AskRequest) -> JSONResponse:
 @app.get("/calls")
 def calls(request: Request, limit: int = 20):
     admin_token = os.environ.get("CALLS_ADMIN_TOKEN", "")
-    if admin_token and not hmac.compare_digest(
+    # Fail closed: the log holds call transcripts, so with no admin
+    # token configured it is not served at all.
+    if not admin_token or not hmac.compare_digest(
             admin_token, request.headers.get("x-admin-token", "")):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
     items = recent_interactions(limit=limit)

@@ -130,9 +130,11 @@ def test_scoring_breakdown():
     assert weak["total"] == 40
 
 
-def test_calls_log_records_interactions():
+def test_calls_log_records_interactions(monkeypatch):
+    monkeypatch.setenv("CALLS_ADMIN_TOKEN", "admintest")
     client.post("/ask", json={"question": "What are your support hours?"})
-    r = client.get("/calls", params={"limit": 5})
+    r = client.get("/calls", params={"limit": 5},
+                   headers={"x-admin-token": "admintest"})
     body = r.json()
     assert body["count"] >= 1
     latest = body["interactions"][0]
@@ -165,3 +167,28 @@ def test_calls_endpoint_gated_when_admin_token_set(monkeypatch):
     r = client.get("/calls", headers={"x-admin-token": "admintest"})
     assert r.status_code == 200
     assert client.get("/health").json()["calls_protected"] is True
+
+
+def test_calls_fails_closed_without_admin_token(monkeypatch):
+    monkeypatch.delenv("CALLS_ADMIN_TOKEN", raising=False)
+    assert client.get("/calls").status_code == 401
+
+
+def test_calls_limit_zero_does_not_return_whole_log(monkeypatch):
+    monkeypatch.setenv("CALLS_ADMIN_TOKEN", "admintest")
+    client.post("/ask", json={"question": "What are your support hours?"})
+    r = client.get("/calls", params={"limit": 0},
+                   headers={"x-admin-token": "admintest"})
+    assert r.json()["count"] == 1
+
+
+def test_signature_fails_closed_when_deployed_without_token(monkeypatch):
+    monkeypatch.delenv("TWILIO_AUTH_TOKEN", raising=False)
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://voicehelpdesk.example")
+    r = client.post("/voice/respond", data={"SpeechResult": "hello"})
+    assert r.status_code == 403
+
+
+def test_ask_rejects_oversized_question():
+    r = client.post("/ask", json={"question": "x" * 2001})
+    assert r.status_code == 422

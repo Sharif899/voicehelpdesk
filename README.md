@@ -130,5 +130,5 @@ set these in the Render dashboard, never in chat or in this repo:
 and `/voice/respond`, `PUBLIC_BASE_URL` pins the exact public URL Twilio
 signs, and `CALLS_ADMIN_TOKEN` protects `GET /calls` behind an
 `x-admin-token` header. `/health` reports whether each protection is on,
-without exposing any secret. Verified locally: 18 tests pass and the
+without exposing any secret. Verified locally: 22 tests pass and the
 server answers `/health` and the `/voice` greeting TwiML on a chosen port.

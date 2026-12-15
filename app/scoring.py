@@ -44,5 +44,6 @@ def recent_interactions(limit: int = 20) -> list[dict]:
     path = log_path()
     if not path.exists():
         return []
+    limit = max(1, min(limit, 100))
     lines = path.read_text(encoding="utf-8").strip().splitlines()
     return [json.loads(line) for line in lines[-limit:]][::-1]
