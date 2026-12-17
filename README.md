@@ -1,4 +1,12 @@
-# Twilio Voice AI Help Desk
+# voicehelpdesk
+
+[![CI](https://github.com/Sharif899/voicehelpdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/Sharif899/voicehelpdesk/actions/workflows/ci.yml)
+
+Live health: https://voicehelpdesk.onrender.com/health
+
+Demo: https://youtu.be/oKUAbPpLtlk
+
+Tests: 22 passed.
 
 Track 1 entry prototype for the Twilio Voice AI Hackathon. A caller phones a
 Twilio number, speaks English, Yoruba or Nigerian Pidgin, and gets a spoken
@@ -132,3 +140,7 @@ signs, and `CALLS_ADMIN_TOKEN` protects `GET /calls` behind an
 `x-admin-token` header. `/health` reports whether each protection is on,
 without exposing any secret. Verified locally: 22 tests pass and the
 server answers `/health` and the `/voice` greeting TwiML on a chosen port.
+
+## Licence
+
+MIT. See LICENSE.
