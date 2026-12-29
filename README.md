@@ -6,7 +6,7 @@ Live health: https://voicehelpdesk.onrender.com/health
 
 Demo: https://youtu.be/oKUAbPpLtlk
 
-Tests: 22 passed.
+Tests: 31 passed.
 
 Track 1 entry prototype for the Twilio Voice AI Hackathon. A caller phones a
 Twilio number, speaks English, Yoruba or Nigerian Pidgin, and gets a spoken
